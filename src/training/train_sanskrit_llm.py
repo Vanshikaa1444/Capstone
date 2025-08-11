@@ -168,7 +168,7 @@ class SanskritLLMTrainer:
             embedding_matrix = create_embedding_matrix(
                 self.word2vec_model,
                 self.tokenizer.word_to_id,
-                self.config.HIDDEN_SIZE
+                self.config.EMBEDDING_DIM
             )
             self.model.set_embeddings(embedding_matrix)
             

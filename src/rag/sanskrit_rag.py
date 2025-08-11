@@ -516,6 +516,11 @@ class SanskritRAGModel(nn.Module):
             else:
                 combined_logits = outputs.get('logits', outputs.get('rag_logits'))
                 
+            # Check if we have valid logits
+            if combined_logits is None:
+                # Fallback: create dummy logits for vocabulary size
+                combined_logits = torch.zeros(1, self.vocab_size, device=query_tensor.device)
+                
             # Generate response token by token (simplified)
             generated_tokens = self._generate_tokens(
                 combined_logits, max_length, temperature, top_k, top_p

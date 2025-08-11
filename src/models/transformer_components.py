@@ -316,13 +316,18 @@ class TransformerDecoder(nn.Module):
 
 def create_padding_mask(seq: torch.Tensor, pad_token_id: int = 0) -> torch.Tensor:
     """Create padding mask for attention"""
-    return (seq != pad_token_id).unsqueeze(1).unsqueeze(2)
+    # Create mask where True indicates valid tokens, False indicates padding
+    mask = (seq != pad_token_id)  # [batch_size, seq_length]
+    # Expand to [batch_size, seq_length, seq_length] for attention
+    seq_length = seq.size(1)
+    mask = mask.unsqueeze(1).expand(-1, seq_length, -1)  # [batch_size, seq_length, seq_length]
+    return mask
 
 
 def create_causal_mask(size: int, device: torch.device) -> torch.Tensor:
     """Create causal (look-ahead) mask for decoder"""
     mask = torch.triu(torch.ones(size, size, device=device), diagonal=1)
-    return mask == 0
+    return mask == 0  # True for allowed positions, False for masked positions
 
 
 def create_combined_mask(tgt: torch.Tensor, pad_token_id: int = 0) -> torch.Tensor:
@@ -330,13 +335,14 @@ def create_combined_mask(tgt: torch.Tensor, pad_token_id: int = 0) -> torch.Tens
     seq_length = tgt.size(1)
     device = tgt.device
     
-    # Padding mask
+    # Padding mask [batch_size, seq_length, seq_length]
     pad_mask = create_padding_mask(tgt, pad_token_id)
     
-    # Causal mask
+    # Causal mask [seq_length, seq_length]
     causal_mask = create_causal_mask(seq_length, device)
-    causal_mask = causal_mask.unsqueeze(0).unsqueeze(0)
+    # Expand causal mask to match padding mask shape
+    causal_mask = causal_mask.unsqueeze(0).expand(tgt.size(0), -1, -1)  # [batch_size, seq_length, seq_length]
     
-    # Combine masks
+    # Combine masks (both True means allowed)
     combined_mask = pad_mask & causal_mask
     return combined_mask 

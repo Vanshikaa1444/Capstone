@@ -21,7 +21,7 @@ class SanskritLLMConfig:
     EMBEDDING_DIM = 512
     WORD2VEC_WINDOW = 5
     WORD2VEC_MIN_COUNT = 2
-    WORD2VEC_EPOCHS = 100
+    WORD2VEC_EPOCHS = 5
     WORD2VEC_VECTOR_SIZE = 300
     
     # Training Parameters
@@ -29,7 +29,7 @@ class SanskritLLMConfig:
     LEARNING_RATE = 1e-4
     WEIGHT_DECAY = 0.01
     WARMUP_STEPS = 10000
-    MAX_EPOCHS = 100
+    MAX_EPOCHS = 5
     GRADIENT_CLIP_NORM = 1.0
     
     # Optimizer Settings

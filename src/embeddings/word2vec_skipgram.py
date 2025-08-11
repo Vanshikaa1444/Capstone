@@ -315,13 +315,31 @@ def create_embedding_matrix(word2vec_model: SanskritWord2Vec, tokenizer_vocab: D
     vocab_size = len(tokenizer_vocab)
     embedding_matrix = torch.randn(vocab_size, embedding_dim) * 0.01
     
+    # Get Word2Vec embedding dimension
+    w2v_embedding_dim = word2vec_model.vector_size
+    
     found_words = 0
     for word, idx in tokenizer_vocab.items():
         if word in word2vec_model.word_to_idx:
             w2v_idx = word2vec_model.word_to_idx[word]
             if word2vec_model.center_embeddings is not None:
-                embedding_matrix[idx] = word2vec_model.center_embeddings[w2v_idx]
+                w2v_embedding = word2vec_model.center_embeddings[w2v_idx]
+                
+                # Handle dimension mismatch
+                if w2v_embedding_dim == embedding_dim:
+                    # Direct assignment if dimensions match
+                    embedding_matrix[idx] = w2v_embedding
+                elif w2v_embedding_dim < embedding_dim:
+                    # Pad with zeros if W2V dimension is smaller
+                    padded_embedding = torch.zeros(embedding_dim)
+                    padded_embedding[:w2v_embedding_dim] = w2v_embedding
+                    embedding_matrix[idx] = padded_embedding
+                else:
+                    # Truncate if W2V dimension is larger
+                    embedding_matrix[idx] = w2v_embedding[:embedding_dim]
+                
                 found_words += 1
                 
     print(f"Found Word2Vec embeddings for {found_words}/{vocab_size} tokens")
+    print(f"Word2Vec dimension: {w2v_embedding_dim}, Target dimension: {embedding_dim}")
     return embedding_matrix 
